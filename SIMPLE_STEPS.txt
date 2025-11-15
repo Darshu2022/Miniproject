@@ -1,0 +1,78 @@
+═══════════════════════════════════════════════════════
+  🌱 CROP DISEASE DETECTION - SIMPLE STEPS TO OPEN
+═══════════════════════════════════════════════════════
+
+📋 STEP 1: START THE SERVER
+────────────────────────────
+   Double-click: START_PROJECT.bat
+   
+   OR manually run in PowerShell:
+   cd d:\projects\crop
+   .\venv\Scripts\Activate.ps1
+   python app.py
+
+   ✅ Wait for: "Running on http://0.0.0.0:5000"
+
+
+📋 STEP 2: OPEN IN BROWSER
+────────────────────────────
+   Open your web browser (Chrome, Edge, Firefox)
+   
+   Type in address bar:
+   http://localhost:5000
+   
+   OR
+   http://127.0.0.1:5000
+
+
+📋 STEP 3: USE THE WEBSITE
+────────────────────────────
+   1. You'll see the Home Page
+   2. Click "Detect Disease Now" button
+   3. Upload a plant image (PNG, JPG, JPEG)
+   4. Select crop type (optional)
+   5. Click "Analyze Image"
+   6. See the results with disease name and treatments!
+
+
+📋 STEP 4: STOP THE SERVER
+────────────────────────────
+   In the terminal window, press:
+   Ctrl + C
+
+
+═══════════════════════════════════════════════════════
+  🎯 FOR PRESENTATION
+═══════════════════════════════════════════════════════
+
+✅ Before starting:
+   - Have a test plant image ready
+   - Make sure server is running
+   - Browser tab open to http://localhost:5000
+
+✅ What to show:
+   1. Home page (beautiful design)
+   2. Click "Detect Disease Now"
+   3. Upload image + select crop type
+   4. Show results with disease name & treatments
+
+✅ Key points to mention:
+   - "AI-powered disease detection"
+   - "38 disease classes supported"
+   - "Instant results with treatment recommendations"
+   - "API available for integration"
+
+
+═══════════════════════════════════════════════════════
+  📝 QUICK COMMANDS
+═══════════════════════════════════════════════════════
+
+Start:    Double-click START_PROJECT.bat
+Stop:     Press Ctrl+C in terminal
+URL:      http://localhost:5000
+API:      http://localhost:5000/api/predict
+
+
+═══════════════════════════════════════════════════════
+
+

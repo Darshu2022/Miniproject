@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Disease Detection - External Website Example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .upload-area {
+            border: 2px dashed #3498db;
+            padding: 40px;
+            text-align: center;
+            border-radius: 5px;
+            margin: 20px 0;
+            background-color: #ecf0f1;
+        }
+        input[type="file"] {
+            margin: 10px 0;
+        }
+        select {
+            padding: 10px;
+            margin: 10px 0;
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #27ae60;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #229954;
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            display: none;
+        }
+        .disease-name {
+            font-size: 24px;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .confidence {
+            font-size: 18px;
+            color: #27ae60;
+            margin: 10px 0;
+        }
+        .treatment {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: white;
+            border-left: 4px solid #3498db;
+        }
+        .treatment h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #3498db;
+        }
+        .error {
+            color: #e74c3c;
+            padding: 15px;
+            background-color: #fadbd8;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success {
+            color: #27ae60;
+            padding: 15px;
+            background-color: #d5f4e6;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌱 Crop Disease Detection</h1>
+        <p>Upload an image of a plant leaf to detect diseases using AI</p>
+        
+        <div class="upload-area">
+            <input type="file" id="imageInput" accept="image/png,image/jpeg,image/jpg">
+            <br>
+            <label for="cropType">Select Crop Type (Optional):</label>
+            <select id="cropType">
+                <option value="">Select Crop Type</option>
+                <option value="Apple">Apple</option>
+                <option value="Tomato">Tomato</option>
+                <option value="Potato">Potato</option>
+                <option value="Corn">Corn</option>
+                <option value="Grape">Grape</option>
+                <option value="Pepper">Pepper</option>
+                <option value="Strawberry">Strawberry</option>
+                <option value="Other">Other</option>
+            </select>
+            <br>
+            <button onclick="predictDisease()" id="predictBtn">🔍 Predict Disease</button>
+        </div>
+        
+        <div id="loading" style="display: none;" class="loading">
+            ⏳ Analyzing image... Please wait
+        </div>
+        
+        <div id="result"></div>
+        
+        <div style="margin-top: 30px; padding: 15px; background-color: #fff3cd; border-radius: 5px; font-size: 12px;">
+            <strong>API Endpoint:</strong> Replace 'YOUR_SERVER_IP' in the JavaScript code below with your actual server IP address (e.g., 192.168.1.100) or domain name.
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURATION: Replace YOUR_SERVER_IP with your actual server IP or domain
+        const API_URL = 'http://YOUR_SERVER_IP:5000/api/predict';
+        // For local testing, use: const API_URL = 'http://127.0.0.1:5000/api/predict';
+        
+        async function predictDisease() {
+            const fileInput = document.getElementById('imageInput');
+            const cropTypeSelect = document.getElementById('cropType');
+            const resultDiv = document.getElementById('result');
+            const loadingDiv = document.getElementById('loading');
+            const predictBtn = document.getElementById('predictBtn');
+            
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select an image file');
+                return;
+            }
+            
+            // Show loading
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            predictBtn.disabled = true;
+            
+            // Create FormData
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const cropType = cropTypeSelect.value;
+            if (cropType) {
+                formData.append('crop_type', cropType);
+            }
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading
+                loadingDiv.style.display = 'none';
+                predictBtn.disabled = false;
+                
+                if (data.success) {
+                    // Display results
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h2>✅ Analysis Complete</h2>
+                        </div>
+                        <div class="disease-name">${data.disease}</div>
+                        <div class="confidence">Confidence: ${data.confidence}%</div>
+                        
+                        <div class="treatment">
+                            <h3>💊 Chemical Treatment</h3>
+                            <p>${data.treatment.chemical}</p>
+                        </div>
+                        
+                        <div class="treatment">
+                            <h3>🌿 Organic Treatment</h3>
+                            <p>${data.treatment.organic}</p>
+                        </div>
+                        
+                        <div class="treatment">
+                            <h3>🛡️ Prevention Tips</h3>
+                            <p>${data.treatment.prevention}</p>
+                        </div>
+                    `;
+                    resultDiv.style.display = 'block';
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ Error</h3>
+                            <p>${data.error}</p>
+                        </div>
+                    `;
+                    resultDiv.style.display = 'block';
+                }
+            } catch (error) {
+                loadingDiv.style.display = 'none';
+                predictBtn.disabled = false;
+                
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Connection Error</h3>
+                        <p>Failed to connect to the prediction server. Please check:</p>
+                        <ul>
+                            <li>Server is running and accessible</li>
+                            <li>API_URL is correct: ${API_URL}</li>
+                            <li>Firewall allows connections on port 5000</li>
+                        </ul>
+                        <p><strong>Error details:</strong> ${error.message}</p>
+                    </div>
+                `;
+                resultDiv.style.display = 'block';
+            }
+        }
+        
+        // Allow drag and drop
+        const uploadArea = document.querySelector('.upload-area');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.backgroundColor = '#d5f4e6';
+        });
+        
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.style.backgroundColor = '#ecf0f1';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.backgroundColor = '#ecf0f1';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('imageInput').files = files;
+            }
+        });
+    </script>
+</body>
+</html>
+
